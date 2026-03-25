@@ -105,6 +105,24 @@ namespace X_Manager.Units
 			return name;
 		}
 
+		public override void setName(string newName)
+		{
+			if (newName.Length < 10)
+			{
+				for (int i = newName.Length; i <= 9; i++) newName += " ";
+			}
+			ft.Write("TTTTTTTGGAn");
+			try
+			{
+				ft.ReadByte();
+			}
+			catch
+			{
+				throw new Exception(unitNotReady);
+			}
+			ft.WriteLine(newName);
+		}
+
 		public override void eraseMemory()
 		{
 
