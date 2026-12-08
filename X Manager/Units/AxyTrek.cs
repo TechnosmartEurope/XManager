@@ -1145,6 +1145,16 @@ namespace X_Manager.Units.AxyTreks
 
 		protected abstract DateTime findStartTime(long pos, bool isRem);
 
+		protected void updateStartTimeProgress(long progressStep, ref long nextProgressPosition)
+		{
+			long position = ard.Position;
+			if (position < nextProgressPosition) return;
+
+			nextProgressPosition = position + progressStep;
+			Application.Current.Dispatcher.Invoke(DispatcherPriority.Background,
+				new Action(() => parent.statusProgressBar.Value = position));
+		}
+
 		protected abstract void decodeTimeStamp();
 
 		protected abstract void groupConverter(double[] group, ref string textOut, long offset);
@@ -1215,6 +1225,14 @@ namespace X_Manager.Units.AxyTreks
 
 				//in caso di rem, se la sessione non contiene il fix gps viene tolta dal csv
 
+				long searchLength = ard.Length;
+				Application.Current.Dispatcher.Invoke(DispatcherPriority.Background, new Action(() =>
+				{
+					parent.statusProgressBar.Minimum = 0;
+					parent.statusProgressBar.Maximum = searchLength;
+					parent.statusProgressBar.Value = pos;
+					parent.statusProgressBar.IsIndeterminate = false;
+				}));
 				DateTime startTime = findStartTime(pos, names[4].Contains("rem"));
 
 				if ((startTime.Year == 1980) | (startTime.Year == 2080))    //Se la data è 1980 l'ora è giusta
@@ -1251,7 +1269,6 @@ namespace X_Manager.Units.AxyTreks
 
 				timestamp.orario = startTime;
 
-				Application.Current.Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => parent.statusProgressBar.IsIndeterminate = false));
 				Application.Current.Dispatcher.Invoke(DispatcherPriority.Background,
 					new Action(() => parent.statusLabel.Content = barStatus + sesInfo + " - Converting"));
 				shortFileName = Path.GetFileNameWithoutExtension(fileName);

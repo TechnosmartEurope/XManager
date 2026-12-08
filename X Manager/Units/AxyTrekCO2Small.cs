@@ -636,12 +636,12 @@ namespace X_Manager.Units.AxyTreks
 
 			ard.Position = pos;
 			ushort secondAmount = 1;
-			double brMax = ard.Length;
-			Application.Current.Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => parent.statusProgressBar.Minimum = 0));
-			Application.Current.Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => parent.statusProgressBar.Maximum = brMax));
+			long progressStep = Math.Max(64 * 1024, (ard.Length - pos) / 100);
+			long nextProgressPosition = pos + progressStep;
 
 			while (ard.Position < ard.Length)
 			{
+				updateStartTimeProgress(progressStep, ref nextProgressPosition);
 
 				if (ard.ReadByte() == 0xab)
 				{
@@ -649,8 +649,6 @@ namespace X_Manager.Units.AxyTreks
 					secondAmount = 1;
 					if (timeStamp0 != 0xab)
 					{
-						double ppos = ard.Position;
-						Application.Current.Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => parent.statusProgressBar.Value = ppos));
 						if ((timeStamp0 & 1) == 1) timeStamp1 = (byte)ard.ReadByte();
 						if ((timeStamp0 & 2) == 2) ard.Position += 6;
 						if ((timeStamp0 & 4) == 4) ard.Position += 6;
